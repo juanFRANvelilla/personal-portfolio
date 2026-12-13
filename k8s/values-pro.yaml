@@ -1,26 +1,24 @@
-# Producción — ajusta host, issuer y registry
-namespace: pro-jf-homepage-front
-replicaCount: 2
-registry: harbor.server.local/danielbeltejar/personal-portfolio
+namespace: pro-personal-portfolio-front
+replicaCount: 1
+registry: ghcr.io/juanfranvelilla/personal-portfolio
 image:
+  tag: ""
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
   port: 80
   targetPort: 8080
 extraEnv:
-  - name: "TZ"
-    value: "UTC"
-  - name: "API_URL"
-    value: "https://juanfranciscoperez.es"
+  - name: TZ
+    value: UTC
 extraEnvFrom: []
 resources:
   requests:
-    memory: "64Mi"
+    memory: 64Mi
     cpu: 100m
   limits:
     cpu: 500m
-    memory: "256Mi"
+    memory: 256Mi
 volumes:
   - name: tmpfs-var-lib-nginx-tmp
     emptyDir:
@@ -33,15 +31,16 @@ volumeMounts:
     mountPath: /var/lib/nginx/tmp
   - name: tmpfs-run-nginx
     mountPath: /run/nginx
+ingress:
+  enabled: false
 gatewayRoute:
   enabled: true
-  host: "juanfranciscoperez.es"
-  additionalHosts: []
-  path: "/"
-
+  host: portfolio.juanfranciscoperez.es
+  path: /
 gateway:
   enabled: true
-  name: cilium-public
-  namespace: gateway-system
-  sectionName: https-jf-homepage
-
+  name: lab
+  namespace: jenkins
+  sectionName: https-portfolio-pro
+  issuer: letsencrypt-ovh-prod
+  tlsSecret: portfolio-pro-gateway-tls
